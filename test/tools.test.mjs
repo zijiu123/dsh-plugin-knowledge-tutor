@@ -1,0 +1,84 @@
+/**
+ * tools.js 的测试。
+ *
+ * 测的是"模型能不能用对这三个工具"：
+ *   1. 三个工具都注册上了
+ *   2. 每个工具的返回值符合自己声明的 output.schema（缺字段宿主会报错）
+ *   3. tutor_record 的 domain 是必填——这是面板分组的前提
+ *   4. 标成"懂了"之后，同名项要从待学清单里消失
+ */
+import assert from 'node:assert/strict'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+
+process.env.DSH_HOME = mkdtempSync(join(tmpdir(), 'tutor-tools-'))
+
+const tools = await import('../lib/tools.js')
+
+/** 摆一个假的工具注册表，把注册上来的东西收起来。 */
+const registered = new Map()
+tools.apply({
+  tools: {
+    register(definition) {
+      registered.set(definition.name, definition)
+      return () => {}
+    },
+  },
+})
+
+/** 按 output.schema 的 required 校验返回值，模拟宿主会做的事。 */
+function run(name, args) {
+  const definition = registered.get(name)
+  assert.ok(definition, `没有注册工具 ${name}`)
+  const value = definition.execute(args ?? {})
+  const required = definition.output.schema.required ?? []
+  for (const key of required) {
+    assert.ok(key in value, `${name} 的返回缺字段 ${key}`)
+  }
+  return value
+}
+
+test('三个工具都注册了', () => {
+  assert.deepEqual([...registered.keys()].sort(), ['tutor_ping', 'tutor_recall', 'tutor_record'])
+})
+
+test('domain 是必填参数', () => {
+  const definition = registered.get('tutor_record')
+  assert.ok(definition.parameters.required.includes('domain'), 'domain 必须必填，否则面板分不了组')
+})
+
+test('空档案时 recall 会说要先摸底', () => {
+  const value = run('tutor_recall', {})
+  assert.equal(value.isEmpty, true)
+  assert.match(value.text, /档案为空/)
+})
+
+test('record 写进去，recall 能读出来', () => {
+  run('tutor_record', { concept: '闭包', verdict: '没懂', note: '作用域断了', domain: '编程', next: ['作用域'] })
+
+  const single = run('tutor_recall', { topic: '闭包' })
+  assert.equal(single.isEmpty, false)
+  assert.match(single.text, /没懂/)
+
+  const all = run('tutor_recall', {})
+  assert.match(all.text, /还没懂/)
+  assert.match(all.text, /待学清单/)
+})
+
+test('标成懂了的项会从待学清单里消失', () => {
+  run('tutor_record', { concept: '作用域', verdict: '懂了', domain: '编程' })
+  const all = run('tutor_recall', {})
+  assert.doesNotMatch(all.text, /待学清单：.*作用域/, '学会了就不该再挂在待学里')
+})
+
+test('非法 verdict 会被拦下', () => {
+  assert.throws(() => run('tutor_record', { concept: 'x', verdict: '好像懂了', domain: 'AI' }), /verdict/)
+})
+
+test('ping 报出档案路径和条数', () => {
+  const value = run('tutor_ping')
+  assert.ok(value.archive.endsWith('archive.json'))
+  assert.ok(value.concepts >= 1)
+})

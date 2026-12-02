@@ -1,0 +1,155 @@
+/**
+ * client.js 的测试。
+ *
+ * 测的是"界面上真的出现了什么"，不是"函数被调用了"。做法是用假 DOM + 假 React
+ * 把组件真渲染一遍，再把树摊平成文本去断言。
+ *
+ * 为什么值得这么麻烦：面板是整个项目的门面，它挂了用户看到的就是一片空白，
+ * 而宿主那边一切正常、日志里什么都没有。今天已经踩过一次（Vue 构建产物没跑起来）。
+ */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createRuntime, textOf } from './helpers/fake-runtime.mjs'
+
+const ARCHIVE = {
+  version: 1,
+  concepts: {
+    相对论: { verdict: '没懂', note: '光速不变卡住', domain: '物理' },
+    闭包: { verdict: '懂了', note: null, domain: '编程' },
+  },
+  queue: ['赋值语句', 'CPI 的一篮子'],
+}
+
+/** 后端现在会额外给一份"带领域的待学项"，面板靠它分组。 */
+const QUEUE_ITEMS = [
+  { name: '赋值语句', domain: '编程' },
+  { name: 'CPI 的一篮子', domain: '经济' },
+]
+
+const CONFIG = {
+  tone: 'calm',
+  metaphor: 'onDemand',
+  depth: 'oneLayer',
+  quiz: 'offer',
+  recallFirst: true,
+  askBeforeActing: true,
+  autoRecord: true,
+}
+
+/**
+ * 渲染一次面板。
+ *
+ * stateQueue 的顺序必须跟 Panel 里 useState 的声明顺序一致：
+ * tab / loading / error / archive / archivePath / config / configPath /
+ * selected / busy / saving / queueItems / query / undo
+ */
+async function renderPanel({ tab = 'overview', selected = null } = {}) {
+  const runtime = createRuntime([
+    tab,
+    false,
+    null,
+    ARCHIVE,
+    'C:/data/archive.json',
+    CONFIG,
+    'C:/data/config.json',
+    selected,
+    false,
+    false,
+    QUEUE_ITEMS,
+    '',
+    null,
+  ])
+
+  const module = await runtime.load()
+  assert.equal(module.id, 'dsh-plugin-knowledge-tutor')
+
+  const mod = runtime.instantiate(module)
+  const registered = []
+  mod.apply({
+    slots: {
+      inject: (_name, register) => register(),
+      register: (definition, component) => {
+        registered.push({ definition, component })
+        return () => {}
+      },
+    },
+    effect: (fn) => fn(),
+  })
+
+  const main = registered.find((entry) => entry.definition.name === 'main')
+  assert.ok(main, '没有注册主区域页面')
+  return textOf(main.component())
+}
+
+test('模块导出 apply，并且只依赖 slots', async () => {
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const mod = runtime.instantiate(module)
+  assert.equal(typeof mod.apply, 'function')
+  assert.deepEqual(mod.inject, ['slots'])
+})
+
+test('注册左栏入口、主区域、设置页三处', async () => {
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const mod = runtime.instantiate(module)
+  const names = []
+  mod.apply({
+    slots: {
+      inject: (_name, register) => register(),
+      register: (definition) => {
+        names.push(definition.name)
+        return () => {}
+      },
+    },
+    effect: (fn) => fn(),
+  })
+  assert.deepEqual(names.sort(), ['main', 'settings.section', 'sidebar.panellist'])
+})
+
+test('概览页显示统计、进度和接下来学', async () => {
+  const text = await renderPanel({ tab: 'overview' })
+  assert.match(text, /已掌握/)
+  assert.match(text, /还没学会/)
+  assert.match(text, /完成度/)
+  assert.match(text, /接下来学/)
+  assert.match(text, /相对论/)
+})
+
+test('待学页按领域分组（用后端的 queueItems）', async () => {
+  const text = await renderPanel({ tab: 'queue' })
+  assert.match(text, /编程/)
+  assert.match(text, /经济/)
+  assert.match(text, /赋值语句/)
+  assert.match(text, /CPI 的一篮子/)
+})
+
+test('已掌握页只显示懂了的概念', async () => {
+  const text = await renderPanel({ tab: 'known' })
+  assert.match(text, /闭包/)
+  assert.doesNotMatch(text, /相对论/)
+})
+
+test('设置页显示七个开关、存储位置和导出重置', async () => {
+  const text = await renderPanel({ tab: 'settings' })
+  assert.match(text, /语气/)
+  assert.match(text, /存储位置/)
+  assert.match(text, /导出 JSON/)
+  assert.match(text, /清空档案/)
+  assert.match(text, /\[input 绝对路径/)
+})
+
+test('列表页带搜索框', async () => {
+  const text = await renderPanel({ tab: 'queue' })
+  assert.match(text, /\[input 搜索概念或备注/)
+})
+
+test('点开详情时抽屉里显示结论和四个可选值', async () => {
+  const selected = { name: '相对论', verdict: '没懂', note: '光速不变卡住', domain: '物理', updatedAt: null, kind: 'concept' }
+  const text = await renderPanel({ tab: 'overview', selected })
+  assert.match(text, /相对论/)
+  assert.match(text, /懂了/)
+  assert.match(text, /练成了/)
+  assert.match(text, /又忘了，放回清单/)
+  assert.match(text, /删除这条/)
+})
