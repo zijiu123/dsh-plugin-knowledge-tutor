@@ -1,0 +1,10 @@
+[
+  { "concept": "闭包", "level": "只听过这个词" },
+  { "concept": "闭包", "level": "写过 JS，但说不清为什么能记住变量" },
+  { "concept": "沉没成本", "level": "听过，但不知道跟决策有什么关系" },
+  { "concept": "agent loop", "level": "用过 ChatGPT，没写过代码" },
+  { "concept": "复利", "level": "知道公式，算不清实际效果" },
+  { "concept": "机会成本", "level": "第一次听说" },
+  { "concept": "过拟合", "level": "刚学 Python，做过一次线性回归" },
+  { "concept": "熵", "level": "文科背景，物理只到初中" }
+]

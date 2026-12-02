@@ -1,0 +1,10 @@
+{
+  "name": "Learning Mode",
+  "description": "Checks what you already know, explains in plain words, draws a diagram when words fail, and ends with one small thing you can do right now.",
+  "settings": {
+    "section": "Learning tutor",
+    "archiveHint": "The learning archive is read and written by the tutor_recall / tutor_record tools.",
+    "panelPending": "Panel under construction: once the host exposes a data route this lists your pending topics and lets you tick off what you have learned.",
+    "archivePath": "$DSH_HOME/tutor/archive.json"
+  }
+}

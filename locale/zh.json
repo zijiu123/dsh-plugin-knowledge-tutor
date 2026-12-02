@@ -1,0 +1,10 @@
+{
+  "name": "学习模式",
+  "description": "先问你懂什么，再用大白话讲，讲不清就画图，最后给一个能立刻动手的小任务。",
+  "settings": {
+    "section": "学习导师",
+    "archiveHint": "学习档案由 tutor_recall / tutor_record 两个工具读写。",
+    "panelPending": "面板还在搭：等宿主开数据路由后，这里会列出待学清单，并且能勾掉已经学会的。",
+    "archivePath": "$DSH_HOME/tutor/archive.json"
+  }
+}

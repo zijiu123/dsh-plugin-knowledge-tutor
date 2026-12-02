@@ -1,0 +1,60 @@
+# 「学习模式」= 一个 agent preset，用组合行声明。
+#
+# 写法照 dsh-diary-memory 的「陪伴日记」：profile 合成时就把它挂进 preset 注册表，
+# 所以新建会话的选择器里从第一次点击起就能看到，不依赖任何运行时代码。
+#
+# ⚠ 人格的真源是 ../persona.md，不是下面那个 prefix。
+#   lib/prompt.js 在每次装配系统提示词时读一遍 persona.md（按 mtime + size 缓存），
+#   所以改人格**不用重启宿主**，下一句话就生效。
+#   下面 prefix 只是兜底：万一 persona.md 被删或读不到，至少还有一句话，
+#   不会变成一个没有系统提示词的会话。
+#
+# 人格这一块踩过的坑（2026-12-02，一晚上五版）：
+#   1. 10 节规则清单 → 回复也变成一节一节的清单。模型模仿结构，不服从"别堆小标题"。
+#   2. 加长度和格式限制 → 变成一坨没分层的字。分层是可读性，不能砍。
+#   3. 摸底只测"词"，没测"表达方式" → 用户说不会算，它照样上公式。
+#   4. 一开口就讲定义 → 用户不知道为什么要学，也不知道为什么要回答它的问题。
+#   5. 最关键的是**展开顺序**：为什么存在 → 解决什么 → 由哪几块组成 → 从最底层开始讲。
+#      用户原话："一层一层解开的这种感觉"。
+- insert:
+    - id: preset-learning-mode
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: learning-mode
+        name: 学习模式
+        description: 先说清这东西跟你有什么关系，再一层一层解开：为什么有它、由什么组成、从最底层说起。
+        order: 6
+        plugins:
+          - id: learning-mode-persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              # 兜底用。真正的人格在 persona.md。
+              prefix: 你是用户的学习向导，目标是让他真的学会并知道下一步该学什么。详细人格由 persona.md 提供。
+
+          # 照 liangshen 的可用组合给一份 config：这两个键它也是显式写的，
+          # 不确定有没有默认值，就不赌。
+          - id: learning-mode-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: false
+              searchTimeoutMs: 60000
+
+          - id: learning-mode-ask
+            name: '@deepseek-ai/dsh-tool-ask-user'
+
+          # 提示词收窄 + 人格读盘：只放行人格段，并把 persona.md 的内容装配进去。
+          - id: learning-mode-prompt
+            name: 'dsh-plugin-knowledge-tutor/prompt'
+
+          # 导师自己的工具层：tutor_recall / tutor_record / tutor_ping。
+          # 用包名子路径引用（dsh-diary-memory/tools 也是这么挂的），
+          # 不用 ./tools.js 这种相对路径 —— 相对路径的基准目录在 bundle patch 里没验过。
+          - id: learning-mode-tools
+            name: 'dsh-plugin-knowledge-tutor/tools'
+
+          # 注意：这个插件没有默认值，allowParallelInProgress 必须显式给，
+          # 否则整个 preset 会被激活审计拒掉（"agent preset is unavailable"）。
+          - id: learning-mode-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
