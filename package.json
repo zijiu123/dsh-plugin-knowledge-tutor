@@ -43,5 +43,17 @@
         "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
+  },
+  "scripts": {
+    "build:client": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --check lib/index.js && node --check lib/tools.js && node --check lib/prompt.js"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "^5.4.0",
+    "vite": "^6.0.0",
+    "vite-plugin-css-injected-by-js": "^5.0.3",
+    "vue": "^3.4.0"
   }
 }
