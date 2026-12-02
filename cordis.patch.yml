@@ -17,6 +17,11 @@
 #   5. 最关键的是**展开顺序**：为什么存在 → 解决什么 → 由哪几块组成 → 从最底层开始讲。
 #      用户原话："一层一层解开的这种感觉"。
 - insert:
+    # 宿主级插件：只干一件事——开 /tutor/api/archive 给设置页的面板读档案。
+    # 为什么它必须在 bundle 层而不是 preset 里：设置页一直在，preset 只在学习模式里。
+    - id: knowledge-tutor
+      name: dsh-plugin-knowledge-tutor
+
     - id: preset-learning-mode
       name: '@deepseek-ai/dsh-agent-preset'
       config:
