@@ -45,9 +45,9 @@
     }
   },
   "scripts": {
-    "build:client": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --check lib/index.js && node --check lib/tools.js && node --check lib/prompt.js"
+    "test": "node --check lib/index.js && node --check lib/tools.js && node --check lib/prompt.js",
+    "build:vue-panel": "vite build --config experiments/vue-panel-src/vite.config.ts"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.0",
