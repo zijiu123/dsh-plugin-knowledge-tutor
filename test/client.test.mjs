@@ -43,7 +43,7 @@ const CONFIG = {
  * tab / loading / error / archive / archivePath / config / configPath /
  * selected / busy / saving / queueItems / query / undo
  */
-async function renderPanel({ tab = 'overview', selected = null } = {}) {
+async function renderPanel({ tab = 'overview', selected = null, notice = null } = {}) {
   const runtime = createRuntime([
     tab,
     false,
@@ -58,6 +58,7 @@ async function renderPanel({ tab = 'overview', selected = null } = {}) {
     QUEUE_ITEMS,
     '',
     null,
+    notice,
   ])
 
   const module = await runtime.load()
@@ -152,4 +153,11 @@ test('点开详情时抽屉里显示结论和四个可选值', async () => {
   assert.match(text, /练成了/)
   assert.match(text, /又忘了，放回清单/)
   assert.match(text, /删除这条/)
+  assert.match(text, /去学它/)
+})
+
+test('去学它的提示条带"打开新会话"', async () => {
+  const text = await renderPanel({ tab: 'overview', notice: { text: '提示词已复制', prompt: 'x' } })
+  assert.match(text, /提示词已复制/)
+  assert.match(text, /打开新会话/)
 })
