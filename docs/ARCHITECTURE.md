@@ -41,26 +41,34 @@ sequenceDiagram
     participant U as 用户
     participant M as 模型（学习模式）
     participant T as 工具
-    participant A as archive.json
+    participant A as 档案 archive.json
+    participant P as 面板（浏览器）
 
     U->>M: 我想学 Python
     M->>T: tutor_recall
-    T->>A: 读
+    T->>A: 读档案
     A-->>T: 空
-    M->>U: 一句「这跟你有什么关系」+ 摸底两三问
-    U-->>M: 写过 JS/C，装过环境
+    T-->>M: 没有记录，从头摸底
+    Note over M,U: 摸底：一句"这跟你有什么关系" + 两三问
+    U-->>M: 写过 JS/C，环境装过
     M->>T: tutor_plan（5 站，每站带"为什么学"）
-    T->>A: 写计划 + 建一条「听过不了解」主题
+    T->>A: 写计划 + 建一条「听过不了解」
+    T-->>M: 已记 5 站
     M->>U: 摊开路线表
     loop 每一站
         M->>U: 讲一块（先给名词，紧跟大白话）
         U-->>M: 提问 / 卡住
-        M->>T: tutor_record（懂了 / 没懂）
-        T->>A: 更新结论 + 打勾 + 新前置入队
+        M->>T: tutor_record
+        T->>A: 改结论 + 打勾 + 新前置入队
+        T-->>M: 已记录
     end
-    M->>T: tutor_note（要笔记才写）
+    U->>M: 帮我记个笔记
+    M->>T: tutor_note
     T->>A: 存笔记
-    U->>P: 面板里看路线 / 笔记 / 导出
+    T-->>M: 已存
+    U->>P: 打开面板
+    P->>A: GET /tutor/api/archive
+    A-->>P: 路线 / 笔记 / 待学
 ```
 
 ## 四层
