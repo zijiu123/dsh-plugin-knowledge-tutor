@@ -40,6 +40,14 @@ function run(name, args) {
   return value
 }
 
+test('插件声明了 name 和 inject —— 少一个整组 preset 会被拒', () => {
+  // 2026-12-03 踩过：重构时把这两行跟旧存储代码一起删了，
+  // 宿主报 "cannot get property tools without inject"，学习模式从选择器里消失。
+  assert.equal(typeof tools.name, 'string')
+  assert.ok(tools.name.length > 0, 'name 不能为空')
+  assert.deepEqual(tools.inject, ['tools'], 'inject 必须声明 tools')
+})
+
 test('三个工具都注册了', () => {
   assert.deepEqual([...registered.keys()].sort(), ['tutor_ping', 'tutor_recall', 'tutor_record'])
 })
