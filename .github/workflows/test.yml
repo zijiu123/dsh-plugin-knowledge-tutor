@@ -1,0 +1,28 @@
+# 推上来就跑测试，红了会拦住合并。
+#
+# 为什么不需要装依赖：测试全用 node:test + 内置模块，零第三方依赖。
+# devDependencies 里那堆（vue/vite）只服务于 experiments/，跟测试无关，
+# 所以这里故意不跑 npm ci —— 省掉一次无意义的安装。
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 语法检查
+        run: |
+          for f in lib/*.js; do node --check "$f"; done
+
+      - name: 跑测试
+        run: node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/client.test.mjs

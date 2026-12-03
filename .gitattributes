@@ -1,0 +1,8 @@
+# 统一用 LF 存，Windows 上检出时再转 —— 免得每次 git 都刷一堆
+# "LF will be replaced by CRLF" 的警告。
+* text=auto eol=lf
+
+# 这些是二进制，别让 git 去改它们的行尾
+*.png binary
+*.jpg binary
+*.ico binary
