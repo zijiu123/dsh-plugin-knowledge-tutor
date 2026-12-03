@@ -182,11 +182,15 @@ function isTutorSession(turns) {
 // ─────────────────────────────────────────────────────────────────────────
 
 /** 描述句的特征：出现"什么/怎么/如何/为什么"这种没给出名字的问法。 */
-const DESCRIPTIVE = /什么|怎么|如何|为什么|多大|多少/
+// 描述句的特征：问句式（什么/怎么/多少）或动宾式（把…、做一次…）。
+// 名词站名不该带这些——"损失函数"是名词，"它靠什么给自己打分"是描述。
+const DESCRIPTIVE = /什么|怎么|如何|为什么|多大|多少|把.+成|做一次|哪些|是不是|能不能|有没有/
 
 /** 判断站名像不像一个正经专业名词。 */
 function looksLikeTerm(title) {
-  if (title.length > 14) return false
+  // 站名可以是一串并列名词（"list / dict / tuple / set"），只拦真正啰嗦的
+  // 并列名词可以长一点（"list / dict / tuple / set" 25 字），但啰嗦到 32 字就不是名词了
+  if (title.length > 32) return false
   if (DESCRIPTIVE.test(title)) return false
   return true
 }
@@ -249,14 +253,17 @@ function check(turns) {
   // 人格写的是"正文三四百字以内"，这里放到 600 当阈值：超过就是明显塞多了
   // 只量散文：把围栏代码块（mermaid、示例代码）摘掉再算长度。
   // 不摘的话，"配一张图"的消息永远超长，规则就变成了"不许画图"。
-  const proseLength = (turn) => turn.text.replace(/```[\s\S]*?```/g, '').trim().length
+  const proseLength = (turn) => turn.text
+    .replace(/```[\s\S]*?```/g, '')      // 代码块不算
+    .replace(/^\s*\|.*$/gm, '')               // 表格行不算
+    .trim().length
   const longTurns = assistantTurns.filter((turn) => proseLength(turn) > 600)
   push(
     '一条一块',
     longTurns.length === 0,
     longTurns.length === 0
       ? `最长一条 ${Math.max(0, ...assistantTurns.map(proseLength))} 字（不含图）`
-      : `\${longTurns.length} 条超过 600 字（人格要求三四百字），最长 ${Math.max(...longTurns.map(proseLength))} 字`,
+      : `${longTurns.length} 条超过 600 字（人格要求三四百字），最长 ${Math.max(...longTurns.map(proseLength))} 字`,
   )
 
   // 5. 收尾有没有记档
