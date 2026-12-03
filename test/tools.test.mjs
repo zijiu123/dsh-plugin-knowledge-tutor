@@ -108,6 +108,12 @@ test('tutor_plan 把路线和"为什么学"记下来', () => {
   assert.equal(plan.steps[0].status, 'todo')
 })
 
+test('开讲建计划时会顺手记一条主题，面板立刻看得见', () => {
+  const archive = store.readArchive()
+  assert.ok(archive.concepts['写一个 agent'], '计划创建后应有一条主题记录')
+  assert.equal(archive.concepts['写一个 agent'].verdict, '听过不了解')
+})
+
 test('学完一站，计划表上会打勾', () => {
   run('tutor_record', { concept: '变量', verdict: '懂了', domain: '编程' })
   const archive = store.readArchive()

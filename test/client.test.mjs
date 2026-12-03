@@ -19,6 +19,10 @@ const ARCHIVE = {
   },
   queue: ['赋值语句', 'CPI 的一篮子'],
   plans: {
+    'agent 架构': {
+      updatedAt: '2026-12-03T06:00:00.000Z',
+      steps: [{ title: '工具调用', why: '让模型能动手', status: 'todo' }],
+    },
     '写一个 agent': {
       updatedAt: '2026-12-03T03:00:00.000Z',
       steps: [
@@ -181,9 +185,13 @@ test('路线表带头部信息：更新时间和结束这趟', async () => {
 
 test('概览页显示学习路线表格（含"为什么要学"）', async () => {
   const text = await renderPanel({ tab: 'overview' })
-  assert.match(text, /学习路线：写一个 agent/)
+  assert.match(text, /学习路线/)
+  // 两份计划都要出现（最近更新的展开，另一份折叠）
+  assert.match(text, /agent 架构/)
+  assert.match(text, /写一个 agent/)
+  // 展开的是最近更新的那份，表头和三列要对
   assert.match(text, /要学什么/)
   assert.match(text, /为什么要学/)
-  assert.match(text, /模型返回的话要装进去/)
-  assert.match(text, /工具就是个函数/)
+  assert.match(text, /工具调用/)
+  assert.match(text, /让模型能动手/)
 })
