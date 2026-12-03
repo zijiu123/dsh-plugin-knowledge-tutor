@@ -1,0 +1,6 @@
+url: https://github.com/zijiu123/dsh-plugin-knowledge-tutor
+name: zijiu123/dsh-plugin-knowledge-tutor
+category: tools
+description:
+  en: Adds a learning-mode agent preset that asks what you already know before teaching, opens every lesson with a roadmap table that states why each step matters, and keeps a local archive of the concepts you still do not understand.
+  zh: 新增「学习模式」预设：教学前先摸底，每堂课先摊开一张写明每步为什么要学的路线表，并把还没弄懂的概念记进本地档案。
