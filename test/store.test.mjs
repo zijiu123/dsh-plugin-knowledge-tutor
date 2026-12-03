@@ -84,6 +84,55 @@ test('批量补全只动没领域的，补完不重复补', () => {
   assert.equal(store.readArchive().concepts['已经分好的'].domain, 'AI', '已有的不该被覆盖')
 })
 
+test('写档案会自动留备份，最多 5 份', () => {
+  // 前面几个测试已经写过好几次，现在至少该有 .bak1
+  assert.ok(existsSync(store.archivePath() + '.bak1'), '写之前应该留一份 .bak1')
+
+  // 连写 7 次，轮转后不该超过 bak5
+  for (let i = 0; i < 7; i += 1) {
+    store.writeArchive({ version: 1, concepts: { ['第' + i + '次']: { verdict: '没懂', domain: 'AI' } }, queue: [], plans: {} })
+  }
+  assert.ok(existsSync(store.archivePath() + '.bak1'))
+  assert.ok(existsSync(store.archivePath() + '.bak5'))
+  assert.equal(existsSync(store.archivePath() + '.bak6'), false, '只该留 5 份')
+})
+
+test('打勾认得"包含"关系：记录名比站名长也能对上', () => {
+  store.writeArchive({
+    version: 1,
+    concepts: {},
+    queue: [],
+    plans: { 课程: { updatedAt: new Date().toISOString(), steps: [
+      { title: '一次调用', why: 'x', status: 'todo' },
+      { title: '工具调用', why: 'y', status: 'todo' },
+    ] } },
+  })
+  store.markPlanStepDone('一次调用是什么：发消息收文字')
+  const plan = store.readArchive().plans['课程']
+  assert.equal(plan.steps[0].status, 'done', '站名被包含也算完成')
+  assert.equal(plan.steps[1].status, 'todo', '别的站不该受影响')
+})
+
+test('结束这趟只删计划，概念还在', () => {
+  store.writeArchive({
+    version: 1,
+    concepts: { 闭包: { verdict: '没懂', domain: '编程' } },
+    queue: ['作用域'],
+    plans: { 课程: { updatedAt: new Date().toISOString(), steps: [{ title: 'a', why: 'b', status: 'todo' }] } },
+  })
+  assert.equal(store.clearPlan('课程'), true)
+  const after = store.readArchive()
+  assert.deepEqual(after.plans, {})
+  assert.equal(after.concepts['闭包'].verdict, '没懂')
+  assert.deepEqual(after.queue, ['作用域'])
+})
+
+test('搬运之后又把指针改回来，别影响后面的用例', () => {
+  // 上面的搬家用例把数据目录改到别处了，这里还原，免得后续断言看错地方
+  store.relocate('')
+  assert.ok(store.dataDir().endsWith('tutor'))
+})
+
 test('搬家：复制到新目录、指针指向新位置', () => {
   store.writeArchive({ version: 1, concepts: { 闭包: { verdict: '没懂', domain: '编程' } }, queue: [] })
   const target = join(mkdtempSync(join(tmpdir(), 'tutor-target-')), '我的学习档案')

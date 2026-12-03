@@ -171,6 +171,12 @@ test('去学它的提示条带"打开新会话"', async () => {
   assert.match(text, /打开新会话/)
 })
 
+test('路线表带头部信息：更新时间和结束这趟', async () => {
+  const text = await renderPanel({ tab: 'overview' })
+  assert.match(text, /更新于/)
+  assert.match(text, /结束这趟/)
+})
+
 test('概览页显示学习路线表格（含"为什么要学"）', async () => {
   const text = await renderPanel({ tab: 'overview' })
   assert.match(text, /学习路线：写一个 agent/)
