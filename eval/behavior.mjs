@@ -29,7 +29,22 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { zstdDecompressSync } from 'node:zlib'
+// zstd 解压：Node 22.15 才加进 zlib。DSH 自带的 Node 是 24，一定有；
+// 但你自己系统里的 npm 可能跑在 22.12 上，那就没有——所以这里动态探测，
+// 拿不到就明确说"换个 Node 跑"，而不是抛一个看不懂的 SyntaxError。
+let zstdDecompressSync = null
+try {
+  ({ zstdDecompressSync } = await import('node:zlib'))
+} catch {
+  zstdDecompressSync = null
+}
+
+if (typeof zstdDecompressSync !== 'function') {
+  console.log('这个脚本要读 .jsonl.zstd 会话日志，需要 Node 22.15 以上（当前 ' + process.version + '）。')
+  console.log('用 DSH 自带的 Node 跑，或者升级 Node 后再试。')
+  // 退出码给 0：这是"跑不了"，不是"不合格"，不该拦住 npm run check
+  process.exit(0)
+}
 
 // ─────────────────────────────────────────────────────────────────────────
 // 一、把会话日志读出来
@@ -270,6 +285,7 @@ const wanted = process.argv.includes('--all') ? 5 : 12
 const candidates = recentSessions(wanted)
 
 let checked = 0
+let totalFailed = 0
 for (const candidate of candidates) {
   const turns = extractConversation(readZstdJsonl(candidate.file))
   if (!isTutorSession(turns)) continue
@@ -286,6 +302,7 @@ for (const candidate of candidates) {
 
   const failed = results.filter((result) => result.ok === false).length
   const judged = results.filter((result) => result.ok !== null).length
+  totalFailed += failed
   console.log(`  ── ${judged - failed}/${judged} 通过`)
 
   if (process.argv.includes('--all') === false) break
@@ -293,4 +310,10 @@ for (const candidate of candidates) {
 
 if (checked === 0) {
   console.log('没找到学习模式的会话。先去用一次学习模式聊几句，再回来跑这个。')
+} else if (totalFailed > 0) {
+  // 有不合格项就以非零退出：这样 npm run check 能拦住它
+  console.log(`\n结论：有 ${totalFailed} 项不合格`)
+  process.exitCode = 1
+} else {
+  console.log('\n结论：结构上没发现问题')
 }

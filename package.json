@@ -60,6 +60,7 @@
   "scripts": {
     "test": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/client.test.mjs",
     "build:vue-panel": "vite build --config experiments/vue-panel-src/vite.config.ts",
-    "eval:behavior": "node eval/behavior.mjs"
+    "eval:behavior": "node eval/behavior.mjs",
+    "check": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/client.test.mjs && node eval/behavior.mjs"
   }
 }
