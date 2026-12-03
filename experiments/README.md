@@ -17,7 +17,7 @@
 ## 要跑它
 
 ```bash
-pnpm install                     # 装 vue/vite（devDependencies）
+cd experiments/vue-panel-src && pnpm install   # 依赖只在实验目录里
 node node_modules/vite/bin/vite.js build --config experiments/vue-panel-src/vite.config.ts
 ```
 

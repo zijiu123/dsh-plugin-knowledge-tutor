@@ -1,0 +1,16 @@
+{
+  "name": "tutor-experiments",
+  "private": true,
+  "description": "Vue + TS 版面板的实验工程。只有想重建它时才需要装依赖；主包零依赖。",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "^5.4.0",
+    "vite": "^6.0.0",
+    "vite-plugin-css-injected-by-js": "^5.0.3",
+    "vue": "^3.4.0"
+  }
+}
