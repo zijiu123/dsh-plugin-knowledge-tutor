@@ -201,5 +201,7 @@ test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/�
   assert.match(text, /笔记/)
   // fixture 里没有 notes，所以每个主题都是"还没有笔记"
   assert.match(text, /生成笔记/)
+  assert.match(text, /打开笔记目录/)
+  assert.match(text, /看源码/)
   assert.match(text, /还没有笔记/)
 })

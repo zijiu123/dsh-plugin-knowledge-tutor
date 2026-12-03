@@ -120,6 +120,17 @@ test('骨架笔记：有结论、路线、待学，并说明它不含课堂提�
   assert.match(md, /这份是面板从档案拼的骨架/)
 })
 
+test('导出笔记：落成真实的 .md 文件', () => {
+  store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
+  store.writeNote('Python 的模块/包', '# 模块\n\n- 一条', 'model')
+  const file = store.exportNoteFile('Python 的模块/包')
+  assert.ok(existsSync(file), '文件应该真的存在')
+  assert.match(file, /notes/, '应该落在 notes 目录')
+  assert.match(file, /Python 的模块-包\.md$/, '斜杠要被洗成连字符')
+  assert.match(readFileSync(file, 'utf8'), /一条/)
+  assert.throws(() => store.exportNoteFile('不存在的'), /还没有笔记/)
+})
+
 test('写笔记 / 删笔记', () => {
   store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
   store.writeNote('甲', '# 甲', 'model')
