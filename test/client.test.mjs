@@ -144,6 +144,8 @@ test('设置页显示七个开关、存储位置和导出重置', async () => {
   const text = await renderPanel({ tab: 'settings' })
   assert.match(text, /语气/)
   assert.match(text, /存储位置/)
+  assert.match(text, /学习路线/)
+  assert.match(text, /按摸底裁剪/)
   assert.match(text, /导出 JSON/)
   assert.match(text, /清空档案/)
   assert.match(text, /\[input 绝对路径/)

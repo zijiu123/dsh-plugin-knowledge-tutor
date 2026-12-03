@@ -52,6 +52,13 @@ test('配置：缺项补默认，只认白名单键', () => {
   assert.equal('不存在的键' in after, false, '白名单外的键不该被写进去')
 })
 
+test('学习路线两种模式都会写进提示词', () => {
+  store.writeConfig({ ...store.DEFAULT_CONFIG, planMode: 'adaptive' })
+  assert.match(store.renderConfigBlock(store.readConfig()), /按摸底裁剪/)
+  store.writeConfig({ ...store.DEFAULT_CONFIG, planMode: 'full' })
+  assert.match(store.renderConfigBlock(store.readConfig()), /完整的一套/)
+})
+
 test('配置翻译成提示词那段，切换开关会改变措辞', () => {
   store.writeConfig({ ...store.DEFAULT_CONFIG, tone: 'warm', depth: 'twoLayer', quiz: 'never' })
   const text = store.renderConfigBlock(store.readConfig())
