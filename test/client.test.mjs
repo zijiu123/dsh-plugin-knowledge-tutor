@@ -18,6 +18,15 @@ const ARCHIVE = {
     闭包: { verdict: '懂了', note: null, domain: '编程' },
   },
   queue: ['赋值语句', 'CPI 的一篮子'],
+  plans: {
+    '写一个 agent': {
+      updatedAt: '2026-12-03T03:00:00.000Z',
+      steps: [
+        { title: '变量', why: '模型返回的话要装进去', status: 'done' },
+        { title: '函数', why: '工具就是个函数', status: 'todo' },
+      ],
+    },
+  },
 }
 
 /** 后端现在会额外给一份"带领域的待学项"，面板靠它分组。 */
@@ -160,4 +169,13 @@ test('去学它的提示条带"打开新会话"', async () => {
   const text = await renderPanel({ tab: 'overview', notice: { text: '提示词已复制', prompt: 'x' } })
   assert.match(text, /提示词已复制/)
   assert.match(text, /打开新会话/)
+})
+
+test('概览页显示学习路线表格（含"为什么要学"）', async () => {
+  const text = await renderPanel({ tab: 'overview' })
+  assert.match(text, /学习路线：写一个 agent/)
+  assert.match(text, /要学什么/)
+  assert.match(text, /为什么要学/)
+  assert.match(text, /模型返回的话要装进去/)
+  assert.match(text, /工具就是个函数/)
 })

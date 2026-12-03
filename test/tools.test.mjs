@@ -16,6 +16,7 @@ import { test } from 'node:test'
 process.env.DSH_HOME = mkdtempSync(join(tmpdir(), 'tutor-tools-'))
 
 const tools = await import('../lib/tools.js')
+const store = await import('../lib/store.js')
 
 /** 摆一个假的工具注册表，把注册上来的东西收起来。 */
 const registered = new Map()
@@ -49,7 +50,7 @@ test('插件声明了 name 和 inject —— 少一个整组 preset 会被拒', 
 })
 
 test('三个工具都注册了', () => {
-  assert.deepEqual([...registered.keys()].sort(), ['tutor_ping', 'tutor_recall', 'tutor_record'])
+  assert.deepEqual([...registered.keys()].sort(), ['tutor_ping', 'tutor_plan', 'tutor_recall', 'tutor_record'])
 })
 
 test('domain 是必填参数', () => {
@@ -89,4 +90,32 @@ test('ping 报出档案路径和条数', () => {
   const value = run('tutor_ping')
   assert.ok(value.archive.endsWith('archive.json'))
   assert.ok(value.concepts >= 1)
+})
+
+test('tutor_plan 把路线和"为什么学"记下来', () => {
+  run('tutor_plan', {
+    concept: '写一个 agent',
+    steps: [
+      { title: '变量', why: '模型返回的话要装进去，不然没法判断下一步' },
+      { title: '函数', why: '工具就是个函数，先会写最简单的那个' },
+      { title: '循环', why: 'agent 要自己转圈，靠它判断要不要再来一轮' },
+    ],
+  })
+  const archive = store.readArchive()
+  const plan = archive.plans['写一个 agent']
+  assert.equal(plan.steps.length, 3)
+  assert.match(plan.steps[0].why, /模型返回/)
+  assert.equal(plan.steps[0].status, 'todo')
+})
+
+test('学完一站，计划表上会打勾', () => {
+  run('tutor_record', { concept: '变量', verdict: '懂了', domain: '编程' })
+  const archive = store.readArchive()
+  const plan = archive.plans['写一个 agent']
+  assert.equal(plan.steps.find((step) => step.title === '变量').status, 'done')
+  assert.equal(plan.steps.find((step) => step.title === '函数').status, 'todo')
+})
+
+test('tutor_plan 拒绝空路线', () => {
+  assert.throws(() => run('tutor_plan', { concept: 'x', steps: [] }), /至少/)
 })
