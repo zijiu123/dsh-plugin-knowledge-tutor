@@ -104,6 +104,20 @@ test('写档案会自动留备份，最多 5 份', () => {
   assert.equal(existsSync(store.archivePath() + '.bak6'), false, '只该留 5 份')
 })
 
+test('重写计划不会抹掉已完成的站', () => {
+  store.writeArchive({
+    version: 1,
+    concepts: { 甲站: { verdict: '懂了', domain: 'AI' } },
+    queue: [],
+    plans: { 课程: { updatedAt: new Date().toISOString(), steps: [{ title: '甲站', why: 'x', status: 'done' }] } },
+  })
+  // 用户指出漏了一站，模型重写整个计划 —— 前面学完的不能变回 todo
+  store.writePlan('课程', [{ title: '甲站', why: 'x' }, { title: '乙站', why: 'y' }])
+  const steps = store.readArchive().plans['课程'].steps
+  assert.equal(steps[0].status, 'done', '同名站要保住完成状态')
+  assert.equal(steps[1].status, 'todo')
+})
+
 test('打勾认得"包含"关系：记录名比站名长也能对上', () => {
   store.writeArchive({
     version: 1,
