@@ -104,6 +104,31 @@ test('写档案会自动留备份，最多 5 份', () => {
   assert.equal(existsSync(store.archivePath() + '.bak6'), false, '只该留 5 份')
 })
 
+test('骨架笔记：有结论、路线、待学，并说明它不含课堂提问', () => {
+  store.writeArchive({
+    version: 1,
+    concepts: { 闭包: { verdict: '没懂', note: '作用域断了', domain: '编程' } },
+    queue: ['作用域'],
+    plans: { 闭包: { updatedAt: new Date().toISOString(), steps: [{ title: '闭包', why: '看懂回调', status: 'todo' }] } },
+    notes: {},
+  })
+  const md = store.buildSkeletonNote('闭包')
+  assert.match(md, /# 闭包/)
+  assert.match(md, /结论：没懂/)
+  assert.match(md, /作用域断了/)
+  assert.match(md, /看懂回调/)
+  assert.match(md, /这份是面板从档案拼的骨架/)
+})
+
+test('写笔记 / 删笔记', () => {
+  store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
+  store.writeNote('甲', '# 甲', 'model')
+  assert.equal(store.readArchive().notes['甲'].source, 'model')
+  assert.equal(store.deleteNote('甲'), true)
+  assert.equal(store.readArchive().notes['甲'], undefined)
+  assert.equal(store.deleteNote('甲'), false, '删第二次应返回 false')
+})
+
 test('重写计划不会抹掉已完成的站', () => {
   store.writeArchive({
     version: 1,

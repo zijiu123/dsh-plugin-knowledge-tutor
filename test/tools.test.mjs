@@ -50,7 +50,7 @@ test('插件声明了 name 和 inject —— 少一个整组 preset 会被拒', 
 })
 
 test('三个工具都注册了', () => {
-  assert.deepEqual([...registered.keys()].sort(), ['tutor_ping', 'tutor_plan', 'tutor_recall', 'tutor_record'])
+  assert.deepEqual([...registered.keys()].sort(), ['tutor_note', 'tutor_ping', 'tutor_plan', 'tutor_recall', 'tutor_record'])
 })
 
 test('domain 是必填参数', () => {
@@ -124,4 +124,16 @@ test('学完一站，计划表上会打勾', () => {
 
 test('tutor_plan 拒绝空路线', () => {
   assert.throws(() => run('tutor_plan', { concept: 'x', steps: [] }), /至少/)
+})
+
+test('tutor_note 把笔记写进档案', () => {
+  run('tutor_note', { concept: '写一个 agent', markdown: '# 写一个 agent\n\n- 工具调用是手' })
+  const note = store.readArchive().notes['写一个 agent']
+  assert.ok(note, '笔记应该存下来')
+  assert.equal(note.source, 'model', '导师写的是 model 来源')
+  assert.match(note.markdown, /工具调用是手/)
+})
+
+test('tutor_note 拒绝空笔记', () => {
+  assert.throws(() => run('tutor_note', { concept: 'x', markdown: '   ' }), /不能为空/)
 })

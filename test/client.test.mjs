@@ -195,3 +195,11 @@ test('概览页显示学习路线表格（含"为什么要学"）', async () => 
   assert.match(text, /工具调用/)
   assert.match(text, /让模型能动手/)
 })
+
+test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/重新生成/删除', async () => {
+  const text = await renderPanel({ tab: 'notes' })
+  assert.match(text, /笔记/)
+  // fixture 里没有 notes，所以每个主题都是"还没有笔记"
+  assert.match(text, /生成笔记/)
+  assert.match(text, /还没有笔记/)
+})
