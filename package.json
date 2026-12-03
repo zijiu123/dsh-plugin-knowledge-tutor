@@ -2,7 +2,28 @@
   "name": "dsh-plugin-knowledge-tutor",
   "version": "0.1.0",
   "description": "知识平权导师：新建会话选「学习模式」，先摸底再讲、用大白话、讲不清就画图，并把没懂的东西记成待学清单。",
+  "icon": "./assets/icon.svg",
+  "author": "zijiu123",
   "license": "MIT",
+  "homepage": "https://github.com/zijiu123/dsh-plugin-knowledge-tutor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zijiu123/dsh-plugin-knowledge-tutor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zijiu123/dsh-plugin-knowledge-tutor/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "agent-preset",
+    "tutor",
+    "learning"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -23,14 +44,6 @@
     "docs",
     "README.md",
     "LICENSE"
-  ],
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "deepseek-harness",
-    "agent-preset",
-    "tutor",
-    "learning"
   ],
   "dsh": {
     "bundle": {
@@ -54,9 +67,5 @@
     "vite": "^6.0.0",
     "vite-plugin-css-injected-by-js": "^5.0.3",
     "vue": "^3.4.0"
-  },
-  "icon": "./assets/icon.svg",
-  "engines": {
-    "node": ">=22.12.0"
   }
 }
