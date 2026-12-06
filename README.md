@@ -36,6 +36,7 @@
 | 开讲前摊开学习路线（每站带"为什么要学"） | ✅ |
 | 学习路线（开讲前摊开，每站带"为什么学"） | ✅ 可折叠多份 |
 | 笔记（导师整理 / 面板骨架，可预览、导出 .md） | ✅ |
+| 知识树（三层 3D 结构，拖拽旋转，学会的节点发光） | ✅ |
 | 自动化测试 | ✅ 55 条 |
 
 ## 结构
@@ -48,7 +49,7 @@ lib/
   tools.js         三个工具：tutor_recall / tutor_record / tutor_ping
   prompt.js        提示词收窄 + 把人格和配置拼起来
   index.js         宿主路由：/tutor/api/{archive,concept,config,meta}
-  client.js        面板（React）+ mermaid 渲染
+  client.js        面板（React）+ mermaid 渲染 + 知识树（canvas 3D）
 docs/
   ARCHITECTURE.md  给维护者：分层、数据、一节课的时序、关键决策
 test/              55 条测试，零依赖

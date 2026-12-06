@@ -98,6 +98,8 @@ export function createRuntime(stateQueue = []) {
     useState: (initial) => [stateQueue[index++] ?? initial, () => {}],
     useEffect: () => {},
     useCallback: (fn) => fn,
+    // useRef 在假运行时里只需要"有个对象、能存值"
+    useRef: (initial) => ({ current: initial === undefined ? null : initial }),
     useMemo: (fn) => fn(),
     Fragment: 'Fragment',
   }

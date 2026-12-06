@@ -196,6 +196,48 @@ test('概览页显示学习路线表格（含"为什么要学"）', async () => 
   assert.match(text, /让模型能动手/)
 })
 
+test('知识树：领域 → 主题 → 站，学会了标 done', async () => {
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const { buildTree, countTree } = runtime.instantiate(module).__internals
+
+  const root = buildTree({
+    concepts: { 闭包: { verdict: '懂了', domain: '编程' }, 熵: { verdict: '没懂', domain: '物理' } },
+    queue: ['作用域'],
+    plans: { 闭包: { steps: [{ title: '作用域', status: 'done' }, { title: '闭包体', status: 'todo' }] } },
+  })
+
+  const domains = root.children.filter((child) => child.kind === 'domain').map((node) => node.label)
+  assert.deepEqual(domains.sort(), ['物理', '编程'].sort())
+  assert.ok(root.children.some((child) => child.kind === 'seed' && child.label === '作用域'))
+
+  const programDomain = root.children.find((child) => child.label === '编程')
+  const closure = programDomain.children.find((child) => child.label === '闭包')
+  assert.equal(closure.done, true, '结论是"懂了"的主题要标 done')
+  assert.equal(closure.children.length, 2, '计划里的站要挂在主题下面')
+  assert.equal(closure.children[0].done, true, '站的状态要带过来')
+
+  const stats = countTree(root)
+  assert.equal(stats.total, 5, '主题 2 + 站 2 + 种子 1')
+  assert.equal(stats.done, 2, '闭包 + 作用域那一站')
+})
+
+test('知识树：空档案只画一个根，不崩', async () => {
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const { buildTree, countTree, layoutTree } = runtime.instantiate(module).__internals
+  const root = buildTree({})
+  assert.equal(root.children.length, 0)
+  assert.deepEqual(countTree(root), { total: 0, done: 0 })
+  assert.equal(layoutTree(root).nodes.length, 1)
+})
+
+test('知识树页：能渲染，带 HUD 和画布', async () => {
+  const text = await renderPanel({ tab: 'tree' })
+  assert.match(text, /知识点/)
+  assert.match(text, /拖一下转起来/)
+})
+
 test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/重新生成/删除', async () => {
   const text = await renderPanel({ tab: 'notes' })
   assert.match(text, /笔记/)
