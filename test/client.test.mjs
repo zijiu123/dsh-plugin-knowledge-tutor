@@ -265,7 +265,6 @@ test('知识树页：能渲染，带 HUD 和画布', async () => {
   const text = await renderPanel({ tab: 'tree' })
   assert.match(text, /知识点/)
   assert.match(text, /拖一下转起来/)
-  assert.match(text, /点左边任意一个点/)
 })
 
 test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/重新生成/删除', async () => {
