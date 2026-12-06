@@ -222,6 +222,35 @@ test('知识树：领域 → 主题 → 站，学会了标 done', async () => {
   assert.equal(stats.done, 2, '闭包 + 作用域那一站')
 })
 
+test('点节点：主题给出结论/卡点/路线，站给出"为什么学"', async () => {
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const { buildTree, describeNode } = runtime.instantiate(module).__internals
+
+  const archive = {
+    concepts: { 闭包: { verdict: '没懂', note: '作用域断了', domain: '编程', updatedAt: '2026-12-03T00:00:00Z' } },
+    plans: { 闭包: { steps: [{ title: '作用域', why: '不懂它就看不懂闭包', status: 'done' }] } },
+    queue: ['原型链'],
+  }
+  const root = buildTree(archive)
+
+  const topic = describeNode(root, archive, 'topic:闭包')
+  assert.equal(topic.title, '闭包')
+  assert.equal(topic.kindLabel, '没懂')
+  assert.ok(topic.fields.some((f) => f.k === '卡在' && f.v === '作用域断了'))
+  assert.equal(topic.steps.length, 1)
+  assert.equal(topic.openable, true)
+
+  const step = describeNode(root, archive, 'step:闭包:作用域')
+  assert.equal(step.title, '作用域')
+  assert.equal(step.kindLabel, '已完成')
+  assert.ok(step.fields.some((f) => f.k === '为什么学' && f.v.includes('看不懂闭包')))
+
+  const domain = describeNode(root, archive, 'domain:编程')
+  assert.equal(domain.kindLabel, '领域')
+  assert.equal(describeNode(root, archive, null), null)
+})
+
 test('知识树：空档案只画一个根，不崩', async () => {
   const runtime = createRuntime([])
   const module = await runtime.load()
@@ -236,6 +265,7 @@ test('知识树页：能渲染，带 HUD 和画布', async () => {
   const text = await renderPanel({ tab: 'tree' })
   assert.match(text, /知识点/)
   assert.match(text, /拖一下转起来/)
+  assert.match(text, /点左边任意一个点/)
 })
 
 test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/重新生成/删除', async () => {
