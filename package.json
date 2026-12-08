@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-knowledge-tutor",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "知识平权导师：新建会话选「学习模式」，先摸底再讲、用大白话、讲不清就画图，并把没懂的东西记成待学清单。",
   "icon": "./assets/icon.svg",
   "author": "zijiu123",
