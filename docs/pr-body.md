@@ -17,7 +17,7 @@ each station is *for* — so the learner knows why they are being taught a topic
 before they spend time on it. Concepts the learner still does not understand are
 written to a local archive and read back on the next session.
 
-Ships four tools (`tutor_recall`, `tutor_record`, `tutor_plan`, `tutor_ping`),
+Ships five tools (`tutor_recall`, `tutor_record`, `tutor_plan`, `tutor_note`, `tutor_ping`),
 a system-prompt narrowing plugin so the preset's own persona replaces the
 standard identity/tool guidance, and a panel (sidebar entry + main area) showing
 the roadmap, mastered concepts, a still-to-learn list grouped by domain, per-topic
