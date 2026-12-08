@@ -20,7 +20,12 @@ written to a local archive and read back on the next session.
 Ships four tools (`tutor_recall`, `tutor_record`, `tutor_plan`, `tutor_ping`),
 a system-prompt narrowing plugin so the preset's own persona replaces the
 standard identity/tool guidance, and a panel (sidebar entry + main area) showing
-the roadmap, mastered concepts, and a still-to-learn list grouped by domain.
+the roadmap, mastered concepts, a still-to-learn list grouped by domain, per-topic
+notes the learner chooses to generate, and a 3D knowledge tree built from the archive.
+
+The panel and the preset are separate halves: the panel reads the archive over
+local HTTP routes, so it keeps working whether or not a learning-mode session is
+open. No telemetry, no outbound network calls.
 
 ### Checklist against contributing.md
 
@@ -44,8 +49,8 @@ objection.
 
 ### npm
 
-Not published yet (still working through the npm account setup). Installing from
-GitHub works today:
+Not on npm yet — the registry is not reachable from where I publish right now.
+Installing from GitHub works today:
 
     dsh plugin --profile <name> add github:zijiu123/dsh-plugin-knowledge-tutor
 ```
