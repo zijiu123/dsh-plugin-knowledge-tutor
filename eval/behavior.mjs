@@ -279,7 +279,24 @@ function check(turns) {
     recorded ? '调了 tutor_record' : '还没到收尾（用户中途离开），不算错',
   )
 
-  // 6. 讲的时候有没有回扣"这是第几站"
+  // 6. 提问有没有走选择控件
+  //
+  // 判据：一条助手消息里出现两个以上问号、又没调提问工具，基本就是在正文里
+  // 列问题让用户打字——这正是用户抱怨的那种。一个问号可能是反问，不算。
+  const askCalls = turns.filter((turn) => turn.calls.some((call) => call.name === 'ask_user_question' || call.name === 'ask_user')).length
+  const proseQuestions = assistantTurns.filter((turn) => {
+    const marks = (turn.text.match(/[？?]/g) ?? []).length
+    return marks >= 2 && turn.calls.every((call) => call.name !== 'ask_user_question' && call.name !== 'ask_user')
+  })
+  push(
+    '提问走控件',
+    proseQuestions.length === 0,
+    proseQuestions.length === 0
+      ? `${askCalls} 次都走了选择控件`
+      : `${proseQuestions.length} 条在正文里列了问题（应该用选择控件）`,
+  )
+
+  // 7. 讲的时候有没有回扣"这是第几站"
   const callback = /第\s*[一二三四五六\d]\s*站|下一站|这一站/.test(allText)
   push('回扣路线', callback, callback ? '讲了"第几站/下一站"' : '没回扣路线，用户容易忘了自己在哪')
 
