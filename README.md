@@ -60,13 +60,27 @@ eval/              离线评测台：同一批概念跑两版人格，比谁讲�
 ## 装与用
 
 ```bash
-# 装进 DSH 的 profile（会链接到这个目录，改代码重启就生效）
-plugin_manager install_bundle  target=link:<这个目录的绝对路径>
+# 从 npm 装（推荐：带版本号，更新一行命令）
+dsh plugin --profile <你的profile> add dsh-plugin-knowledge-tutor
+
+# 或者从 GitHub 装（跟着 main 分支，想尝鲜用）
+dsh plugin --profile <你的profile> add github:zijiu123/dsh-plugin-knowledge-tutor
 ```
 
-装完**重启一次 DSH**（bundle 里的 preset 声明是开机合成的）。
+装完**重启一次 DSH**（preset 声明是开机合成的）。
 
 之后：新建会话 → 选「学习模式」；左栏点书本图标 → 打开面板。
+
+### 怎么更新
+
+```bash
+# npm 装的
+dsh plugin --profile <你的profile> add dsh-plugin-knowledge-tutor@latest
+
+# GitHub 装的（会锁提交，所以要删了重装；或钉版本号）
+dsh plugin --profile <你的profile> remove dsh-plugin-knowledge-tutor
+dsh plugin --profile <你的profile> add github:zijiu123/dsh-plugin-knowledge-tutor#v0.3.4
+```
 
 ## 八个设置项
 
