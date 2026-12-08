@@ -56,7 +56,7 @@ const CONFIG = {
  * tab / loading / error / archive / archivePath / config / configPath /
  * selected / busy / saving / queueItems / query / undo
  */
-async function renderPanel({ tab = 'overview', selected = null, notice = null } = {}) {
+async function renderPanel({ tab = 'overview', selected = null, notice = null, systemDrive = false } = {}) {
   const runtime = createRuntime([
     tab,
     false,
@@ -72,6 +72,11 @@ async function renderPanel({ tab = 'overview', selected = null, notice = null } 
     '',
     null,
     notice,
+    // 后面四个：openPlan / preview / picking / storage
+    null,
+    true,
+    false,
+    { dir: 'C:/data', systemDrive },
   ])
 
   const module = await runtime.load()
@@ -147,12 +152,12 @@ test('已掌握页只显示懂了的概念', async () => {
 test('设置页显示七个开关、存储位置和导出重置', async () => {
   const text = await renderPanel({ tab: 'settings' })
   assert.match(text, /语气/)
-  assert.match(text, /存储位置/)
+  assert.match(text, /档案存放位置/)
   assert.match(text, /学习路线/)
   assert.match(text, /按摸底裁剪/)
   assert.match(text, /导出 JSON/)
   assert.match(text, /清空档案/)
-  assert.match(text, /\[input 绝对路径/)
+  assert.match(text, /或手动输入路径/)
 })
 
 test('列表页带搜索框', async () => {
@@ -275,4 +280,15 @@ test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/�
   assert.match(text, /打开笔记目录/)
   assert.match(text, /看源码/)
   assert.match(text, /还没有笔记/)
+})
+
+test('设置页：有"选择文件夹"，数据在系统盘时给出提示', async () => {
+  const onSystem = await renderPanel({ tab: 'settings', systemDrive: true })
+  assert.match(onSystem, /选择文件夹/)
+  assert.match(onSystem, /现在放在系统盘/)
+  assert.match(onSystem, /建议换个空闲的盘/)
+
+  const onOther = await renderPanel({ tab: 'settings', systemDrive: false })
+  assert.match(onOther, /选择文件夹/)
+  assert.doesNotMatch(onOther, /现在放在系统盘/)
 })

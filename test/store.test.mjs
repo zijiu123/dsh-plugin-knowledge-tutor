@@ -140,6 +140,12 @@ test('写笔记 / 删笔记', () => {
   assert.equal(store.deleteNote('甲'), false, '删第二次应返回 false')
 })
 
+test('能认出系统盘', () => {
+  assert.equal(store.isSystemDrive('C:\\Users\\x'), true)
+  assert.equal(store.isSystemDrive('D:\\data'), false)
+  assert.equal(store.isSystemDrive('/home/x'), false)
+})
+
 test('重写计划不会抹掉已完成的站', () => {
   store.writeArchive({
     version: 1,
