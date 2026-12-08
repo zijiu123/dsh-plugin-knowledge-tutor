@@ -59,28 +59,47 @@ eval/              离线评测台：同一批概念跑两版人格，比谁讲�
 
 ## 装与用
 
-```bash
-# 从 npm 装（推荐：带版本号，更新一行命令）
-dsh plugin --profile <你的profile> add dsh-plugin-knowledge-tutor
+### 不想碰命令行？全程点界面
 
-# 或者从 GitHub 装（跟着 main 分支，想尝鲜用）
-dsh plugin --profile <你的profile> add github:zijiu123/dsh-plugin-knowledge-tutor
-```
+1. 打开 **设置 → 插件**（或插件面板），点 **添加插件**
+2. 输入框里粘：`dsh-plugin-knowledge-tutor`
+3. 点 **安装**
+4. **重启一次 DSH**
 
-装完**重启一次 DSH**（preset 声明是开机合成的）。
-
-之后：新建会话 → 选「学习模式」；左栏点书本图标 → 打开面板。
+装好后：新建会话 → 选择器里会多一项「学习模式」；左栏点书本图标打开面板。
 
 ### 怎么更新
 
-```bash
-# npm 装的
-dsh plugin --profile <你的profile> add dsh-plugin-knowledge-tutor@latest
+**先试这个（不用卸载）**：再走一遍上面第 1～3 步，装完看插件列表里的版本号。
 
-# GitHub 装的（会锁提交，所以要删了重装；或钉版本号）
-dsh plugin --profile <你的profile> remove dsh-plugin-knowledge-tutor
-dsh plugin --profile <你的profile> add github:zijiu123/dsh-plugin-knowledge-tutor#v0.3.4
+- 版本变了 → 以后就这么更新
+- 版本没变 → 说明锁着旧版本，**先卸载再装一次**
+
+卸载在插件列表里那一行的 **⋯** 菜单里。等这个插件进了市场，市场里会有「更新」按钮，点一下就行。
+
+### 习惯命令行的话
+
+```bash
+# 装（<profile> 换成你自己的，比如 desktop / web）
+dsh plugin --profile <profile> add dsh-plugin-knowledge-tutor
+
+# 更新
+dsh plugin --profile <profile> add dsh-plugin-knowledge-tutor@latest
+
+# 想跟着 GitHub 的 main 分支走（尝鲜，可能拿到半成品）
+dsh plugin --profile <profile> add github:zijiu123/dsh-plugin-knowledge-tutor
 ```
+
+⚠️ 从 GitHub 装会锁住安装当时的提交，更新时必须先 remove 再 add，或者钉版本号：
+
+```bash
+dsh plugin --profile <profile> add github:zijiu123/dsh-plugin-knowledge-tutor#v0.4.1
+```
+
+### 只装一次，数据不会丢
+
+档案存在 `$DSH_HOME/tutor/`（默认 `C:\Users\<你>\.dsh\tutor\`），**不在插件目录里**。
+卸载、重装、更新都碰不到它。设置里还能把它搬到别的盘。
 
 ## 八个设置项
 

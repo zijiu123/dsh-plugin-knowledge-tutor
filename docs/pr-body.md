@@ -49,8 +49,9 @@ objection.
 
 ### npm
 
-Not on npm yet — the registry is not reachable from where I publish right now.
-Installing from GitHub works today:
+Published on npm as `dsh-plugin-knowledge-tutor` (latest 0.4.1), so the catalog entry can
+link to the package and show downloads. Either install works:
 
+    dsh plugin --profile <name> add dsh-plugin-knowledge-tutor
     dsh plugin --profile <name> add github:zijiu123/dsh-plugin-knowledge-tutor
 ```
