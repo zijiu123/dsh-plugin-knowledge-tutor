@@ -3,6 +3,18 @@
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.3] - 2026-12-09
+
+### 安全
+
+- **面板接口接入宿主自己的访问闸门**：每个请求先过 `connection` 服务的
+  `requestRejection` / `admit`，再走我们自己的 loopback / Host / Origin 围栏。
+  市场收录时给插件挂的那句警告（"HTTP routes have no DSH access check"）就是冲这个来的。
+  - 宿主版本有两种接口形状（0.2.2 的 `requestRejection`、0.2.3 的 `admit`），两种都适配。
+  - 取不到服务、抛错、返回形状不认识时**退回自己的围栏**并记日志——闸门可以缺，
+    但不能因为它坏了就把接口敞开。
+  - 新增 8 条测试专门钉这段（这种代码一旦判断错方向，就是把门开着却看不出来）。
+
 ## [0.4.2] - 2026-12-08
 
 ### 人格

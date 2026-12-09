@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-knowledge-tutor",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "知识平权导师：新建会话选「学习模式」，先摸底再讲、用大白话、讲不清就画图，并把没懂的东西记成待学清单。",
   "icon": "./assets/icon.svg",
   "author": "zijiu123",
@@ -58,10 +58,10 @@
     }
   },
   "scripts": {
-    "test": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/client.test.mjs",
+    "test": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/admission.test.mjs test/client.test.mjs",
     "build:vue-panel": "vite build --config experiments/vue-panel-src/vite.config.ts",
     "eval:behavior": "node eval/behavior.mjs",
-    "check": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/client.test.mjs && node eval/behavior.mjs && node scripts/check-diagrams.mjs",
+    "check": "node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/admission.test.mjs test/client.test.mjs && node eval/behavior.mjs && node scripts/check-diagrams.mjs",
     "check:diagrams": "node scripts/check-diagrams.mjs"
   }
 }

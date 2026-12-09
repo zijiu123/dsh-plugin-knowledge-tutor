@@ -25,4 +25,4 @@ jobs:
           for f in lib/*.js; do node --check "$f"; done
 
       - name: 跑测试
-        run: node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/client.test.mjs
+        run: node --test test/store.test.mjs test/tools.test.mjs test/plugins.test.mjs test/api.test.mjs test/admission.test.mjs test/client.test.mjs
