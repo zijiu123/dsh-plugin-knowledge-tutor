@@ -234,3 +234,5 @@ npm run check          # 上面两个一起
 | `docs/前端设计.md` | 早期设计稿，保留作历史 |
 | `CHANGELOG.md` | 每个版本改了什么 |
 | `eval/judge.md` | 给评委模型的评分表（评"讲得好不好"） |
+| `docs/video-script.md` | 介绍视频的口播稿、分镜、录制清单 |
+| `docs/intro.html` | 可点击的构想时间线 + 架构图（单文件，离线可开） |
