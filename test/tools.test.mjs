@@ -134,6 +134,14 @@ test('tutor_note 把笔记写进档案', () => {
   assert.match(note.markdown, /工具调用是手/)
 })
 
+test('面板点了某个概念：模型写成别的名字也会被归到它', () => {
+  store.requestNote('Python 缩进即语法')
+  run('tutor_note', { concept: 'AI agent 开发', markdown: '# 归属测试' })
+  const notes = store.readArchive().notes
+  assert.ok(notes['Python 缩进即语法'], '应该归到用户点的那个概念')
+  assert.ok(!notes['AI agent 开发'], '不该落在模型自己起的名字下')
+})
+
 test('tutor_note 拒绝空笔记', () => {
   assert.throws(() => run('tutor_note', { concept: 'x', markdown: '   ' }), /不能为空/)
 })

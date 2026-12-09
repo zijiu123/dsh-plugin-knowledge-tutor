@@ -3,6 +3,11 @@
 > 这份讲"东西是怎么跑起来的"：进程在哪、请求怎么走、数据怎么落盘、每个设计挡的是哪个问题。
 > 想看给人看的介绍版，去 [intro.html](intro.html)；想看分层和决策总览，去 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
+## 0. 先看哪份
+
+这份是**给维护者查问题用的**：图是时序图/调用图，讲的是"代码里谁调谁"。
+想看懂"这个插件是怎么教人学习的"，看 [ARCHITECTURE.md](ARCHITECTURE.md) 的人话版流程图。
+
 ## 1. 进程与加载视图
 
 ```mermaid
@@ -202,7 +207,52 @@ flowchart TB
 
 **为什么知识树自己画**：宿主没有给插件开放静态文件（`/vendor/*` 只放行内置的两个），真 three.js 要么塞进包（90KB→800KB），要么走 CDN（离线废）。这里只需要"透视投影 + 深度排序 + 旋转"，两百行 canvas 就够。
 
-## 8. 设计决策：每个都在挡一个具体问题
+## 8. 复习的流转
+
+```mermaid
+flowchart LR
+    L["tutor_record 记下结论 + sessionId"] --> D{"verdict 是懂了/练成了？"}
+    D -->|否| Q["留在待学清单，不提醒复习"]
+    D -->|是| C["按 1/3/7/16/35 天算下次到期"]
+    C --> NOW{"到点了？"}
+    NOW -->|否| WAIT["不显示"]
+    NOW -->|是| BADGE["面板标「该复习」，概览给「该复习 N 个」"]
+    BADGE --> GO["点「去复习」"]
+    GO --> HAS{"有 sessionId？"}
+    HAS -->|有| JUMP["uiWorkspace.openSession(id) 跳回那轮"]
+    HAS -->|没有| MISS["明确提示找不到，不开新会话"]
+    JUMP --> DONE["复习完 tutor_record(reviewed:true)"]
+    DONE --> NEXT["间隔往后推一档"]
+```
+
+**为什么用固定梯度而不是 SM-2**：用户只学几十个概念，间隔的绝对精度不重要，
+"别忘了还有这回事"才重要；固定梯度可解释、可预测，不用让用户给自己打分。
+
+## 9. 笔记归属：不靠模型自觉
+
+```mermaid
+sequenceDiagram
+    participant UI as 面板
+    participant SV as webServer
+    participant ST as store
+    participant SES as 会话控制器
+    participant M as 模型
+
+    UI->>SV: POST /tutor/api/note {action:'request', name:'缩进即语法'}
+    SV->>ST: requestNote() → archive.pendingNote
+    UI->>SES: sessions.using(id).binding.session.prompt('帮我整理成笔记')
+    SES->>M: 一条用户消息
+    M->>ST: tutor_note(concept:'AI agent 开发', markdown)
+    ST->>ST: consumeNoteRequest() → '缩进即语法'
+    ST->>ST: 按请求的概念写盘（纠正模型给的名字）
+    ST-->>M: 笔记已存：记在「缩进即语法」下
+```
+
+**为什么让宿主管**：模型对"这一轮"的理解是会话级的，它在笔记里选 `concept` 时
+倾向用整轮课的名字。在提示词里反复恳求不可靠；把"用户点的是哪一条"记成机器状态，
+由宿主在写盘时纠正，才是确定性的。
+
+## 10. 设计决策：每个都在挡一个具体问题
 
 | # | 遇到的问题 | 做法 | 代价 |
 |---|---|---|---|
@@ -219,7 +269,7 @@ flowchart TB
 | 11 | 面板拿不到对话，笔记写不出提问 | 两种来源：模型写 / 面板拼骨架，标来源 | 用户要理解"骨架"和"完整版"的区别 |
 | 12 | 没有静态文件服务，3D 库引不进来 | 自绘 canvas，不引 three.js | 没有 three 的材质/光照，功能受限 |
 
-## 9. 失败模式：坏了长什么样，怎么查
+## 11. 失败模式：坏了长什么样，怎么查
 
 这张表是用来救命的——每个症状都真发生过。
 
@@ -233,8 +283,12 @@ flowchart TB
 | 文档里的图渲染成一团 | mermaid 里用了未声明的 participant | `node scripts/check-diagrams.mjs` |
 | 面板内容翻不动 | 根节点只有 `min-height`，没有滚动容器 | 看 `.kt-tutor` 有没有 `overflow-y:auto` |
 | 写文件报 `EIO` / `EPERM` | 文件被别的程序（编辑器）占着 | 关掉占用者，或用 `.tmp` 写入 |
+| 按钮点了没反应，控制台报 `X is not defined` | 大段替换代码时把函数删掉了（真发生过两次：`buildPrompt`） | 看控制台第一条 error，不要先怀疑 CSS |
+| 按钮位置对、点了还是没反应 | 被右下角第三方浮层（宠物、朗读面板）盖住 | 点击坐标落在浮层上；把主操作移出屏幕右下角 |
+| 客户端调服务抛 `cannot get property … without inject` | `ctx.get()` 返回追踪代理，直接调方法会丢 `this` | 先取 `service[Symbol.for('cordis.original')]` 再调 |
+| 客户端发消息无效 | 用了宿主侧 `ctx.remote.commands`（客户端拿不到） | 客户端正门是 `ctx.sessions.using(id)…session.prompt()` |
 
-## 10. 部署与发布链路
+## 12. 部署与发布链路
 
 ```mermaid
 flowchart LR

@@ -18,6 +18,9 @@ const ARCHIVE = {
     闭包: { verdict: '懂了', note: null, domain: '编程' },
   },
   queue: ['赋值语句', 'CPI 的一篮子'],
+  notes: {
+    闭包: { markdown: '# 闭包\n\n- 作用域是地基', source: 'model', updatedAt: '2026-12-03T04:00:00.000Z' },
+  },
   plans: {
     'agent 架构': {
       updatedAt: '2026-12-03T06:00:00.000Z',
@@ -56,7 +59,7 @@ const CONFIG = {
  * tab / loading / error / archive / archivePath / config / configPath /
  * selected / busy / saving / queueItems / query / undo
  */
-async function renderPanel({ tab = 'overview', selected = null, notice = null, systemDrive = false } = {}) {
+async function renderPanel({ tab = 'overview', selected = null, notice = null, systemDrive = false, editing = null, due = [] } = {}) {
   const runtime = createRuntime([
     tab,
     false,
@@ -72,11 +75,16 @@ async function renderPanel({ tab = 'overview', selected = null, notice = null, s
     '',
     null,
     notice,
-    // 后面四个：openPlan / preview / picking / storage
+    // 后面六个：openPlan / preview / picking / editingNote / noteDraft / storage
     null,
     true,
     false,
+    editing,
+    '',
     { dir: 'C:/data', systemDrive },
+    due,
+    '',
+    false,
   ])
 
   const module = await runtime.load()
@@ -155,8 +163,11 @@ test('设置页显示七个开关、存储位置和导出重置', async () => {
   assert.match(text, /档案存放位置/)
   assert.match(text, /学习路线/)
   assert.match(text, /按摸底裁剪/)
-  assert.match(text, /导出 JSON/)
+  assert.match(text, /导出笔记 JSON/)
   assert.match(text, /清空档案/)
+  assert.match(text, /导出全部/)
+  assert.match(text, /导入备份/)
+  assert.match(text, /当前版本/)
   assert.match(text, /或手动输入路径/)
 })
 
@@ -278,6 +289,7 @@ test('笔记页：没笔记的主题给"生成笔记"，有笔记的给复制/�
   // fixture 里没有 notes，所以每个主题都是"还没有笔记"
   assert.match(text, /生成笔记/)
   assert.match(text, /打开笔记目录/)
+  assert.match(text, /让导师写详细版/)
   assert.match(text, /看源码/)
   assert.match(text, /还没有笔记/)
 })
@@ -291,4 +303,56 @@ test('设置页：有"选择文件夹"，数据在系统盘时给出提示', asy
   const onOther = await renderPanel({ tab: 'settings', systemDrive: false })
   assert.match(onOther, /选择文件夹/)
   assert.doesNotMatch(onOther, /现在放在系统盘/)
+})
+
+test('界面状态：存得进去、读得回来、坏了不炸', async () => {
+  // 假一个 localStorage
+  const store = new Map()
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, v),
+  }
+  const runtime = createRuntime([])
+  const module = await runtime.load()
+  const { loadUiState, saveUiState } = runtime.instantiate(module).__internals
+
+  assert.deepEqual(loadUiState(), {}, '第一次是空的')
+  saveUiState({ tab: 'tree', query: 'python' })
+  assert.equal(loadUiState().tab, 'tree')
+  saveUiState({ preview: false })
+  assert.equal(loadUiState().preview, false, '合并而不是覆盖')
+  assert.equal(loadUiState().tab, 'tree', '之前存的还在')
+
+  store.set('dsh-tutor-ui-v1', '{坏掉的 JSON')
+  assert.deepEqual(loadUiState(), {}, '坏了就返回空，不抛')
+
+  delete globalThis.localStorage
+  assert.deepEqual(loadUiState(), {}, '没有 localStorage 也不抛')
+  saveUiState({ tab: 'notes' })
+})
+
+test('笔记：点开编辑能改正文（保存走 save 接口）', async () => {
+  const editing = await renderPanel({ tab: 'notes', editing: '闭包' })
+  assert.ok(editing.includes('[textarea]'), '编辑态应该出现输入框')
+  assert.match(editing, /保存/)
+  assert.match(editing, /取消/)
+
+  const viewing = await renderPanel({ tab: 'notes' })
+  assert.match(viewing, /编辑/)
+  assert.ok(!viewing.includes('[textarea]'), '非编辑态不该出现输入框')
+})
+
+test('复习：概览给"该复习 N 个"，抽屉里能"去复习"', async () => {
+  const text = await renderPanel({ tab: 'overview', due: ['闭包'] })
+  assert.match(text, /该复习 1 个/)
+
+  const idle = await renderPanel({ tab: 'overview', due: [] })
+  assert.doesNotMatch(idle, /该复习 \d+ 个/)
+
+  const drawer = await renderPanel({
+    tab: 'overview',
+    selected: { name: '闭包', verdict: '懂了', note: null, domain: '编程', updatedAt: null, kind: 'concept' },
+  })
+  assert.match(drawer, /去复习/)
+  assert.match(drawer, /不用再提醒/)
 })

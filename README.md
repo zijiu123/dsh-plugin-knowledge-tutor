@@ -14,47 +14,47 @@
 2. **按固定顺序讲**：为什么会有它 → 解决什么问题 → 由哪几块组成 → 从最底层那块开始。
 3. **把没懂的东西记下来**：`tutor_record` 写进本地档案，下次 `tutor_recall` 读出来接着讲。
 
-## 现在的状态
+## 现在的状态（v0.5.8）
 
 | 能力 | 状态 |
 |---|---|
 | 模式出现在选择器里 | ✅ |
-| 三个工具（读档 / 写档 / 探活） | ✅ |
-| 档案跨会话 | ✅ |
-| 提示词收窄（挡掉标准模式的残影） | ✅ 系统消息里只剩人格 |
-| 人格热更新（改 `persona.md` 不重启） | ✅ |
-| 左栏面板：概览 / 还没学会 / 已掌握 / 设置 | ✅ |
-| 点概念看详情、就地改结论 | ✅ |
-| 设置里七个开关真的生效 | ✅ 写 `config.json`，下一轮讲解就按它 |
-| 自己渲染 mermaid（不依赖宿主那个绘图插件） | ⚠️ 代码就绪，**出图效果未验证** |
-
-| 搜索筛选（名字 + 备注） | ✅ |
-| 删除可撤销（8 秒窗口） | ✅ |
-| 导出 JSON / 清空档案 | ✅ |
-| 存储位置可自定义（固定指针 + 搬家） | ✅ |
-| 待学项自动分类（关键词猜测） | ✅ |
-| 开讲前摊开学习路线（每站带"为什么要学"） | ✅ |
-| 学习路线（开讲前摊开，每站带"为什么学"） | ✅ 可折叠多份 |
-| 笔记（导师整理 / 面板骨架，可预览、导出 .md） | ✅ |
-| 知识树（三层 3D 结构，拖拽旋转，学会的节点发光） | ✅ |
-| 自动化测试 | ✅ 55 条 |
+| 五个工具：读档 / 摊路线 / 写档 / 记笔记 / 探活 | ✅ |
+| 档案跨会话（本地 JSON，原子写 + 5 份轮转备份） | ✅ |
+| 提示词收窄（系统消息里只剩人格） | ✅ |
+| 人格热更新（改 `persona.md` 不重启，下一条消息生效） | ✅ |
+| 开讲前摊开学习路线，每站写清「为什么学」 | ✅ 可折叠多份 |
+| 摸底用选择题，不让你打字 | ✅ |
+| 面板：概览 / 还没学会 / 已掌握 / 笔记 / 知识树 / 设置 | ✅ |
+| 点概念看详情、就地改结论和领域 | ✅ |
+| 笔记：导师整理 / 面板骨架，可编辑、可预览、可导出 .md | ✅ |
+| 「让导师写详细版」：跳到那轮会话并自动发一句，宿主保证记在对应概念下 | ✅ |
+| 复习：学完第 1/3/7/16/35 天提醒，点「去复习」跳回那轮会话 | ✅ |
+| 整包导出 / 导入（换电脑用），导入会清洗坏字段 | ✅ |
+| 界面状态记忆（页签、搜索词、预览开关、展开的路线） | ✅ |
+| 存储位置自定义（固定指针 + 搬家），系统盘给提示 | ✅ |
+| 八个设置项真的生效（写 `config.json`，下一轮讲解就按它） | ✅ |
+| 版本号显示 + 手动检查更新（不自动联网） | ✅ |
+| 自动化测试 | ✅ 82 条 |
 
 ## 结构
 
 ```
 cordis.patch.yml   模式声明：挂哪些插件 + 人格兜底句
-persona.md         人格正文（真源）。改它不用重启，下一句生效
+persona.md         人格正文（真源）。改它不用重启，下一条消息生效
 lib/
-  store.js         档案与配置的读写（唯一入口，别处不许再抄）
-  tools.js         三个工具：tutor_recall / tutor_record / tutor_ping
+  store.js         档案与配置的唯一读写入口 + 复习间隔 + 笔记归属
+  tools.js         五个工具：recall / plan / record / note / ping
   prompt.js        提示词收窄 + 把人格和配置拼起来
-  index.js         宿主路由：/tutor/api/{archive,concept,config,meta}
-  client.js        面板（React）+ mermaid 渲染 + 知识树（canvas 3D）
+  index.js         宿主路由：/tutor/api/{archive,concept,note,config,bundle,…}
+  admission.js     每个请求先问宿主的 connection 闸门
+  client.js        面板（React）+ markdown 渲染 + 知识树（canvas 3D）
 docs/
-  ARCHITECTURE.md  给维护者：分层、数据、一节课的时序、关键决策
-test/              55 条测试，零依赖
-experiments/       Vue + TS 版的界面尝试（能跑，但不用，见里面 README）
+  ARCHITECTURE.md       给维护者：分层、数据、一节课的时序、关键决策
+  TECH-ARCHITECTURE.md  进程、请求链路、写盘、失败模式、发布链路
+test/              82 条测试，零依赖
 eval/              离线评测台：同一批概念跑两版人格，比谁讲得好
+experiments/       Vue + TS 版的界面尝试（能跑，但不用）
 ```
 
 ## 装与用
@@ -121,19 +121,24 @@ dsh plugin --profile <profile> add github:zijiu123/dsh-plugin-knowledge-tutor#v0
 ## 数据
 
 ```
-$DSH_HOME/tutor/archive.json   学习档案（概念、结论、备注、领域、待学清单）
-$DSH_HOME/tutor/config.json    设置
+$DSH_HOME/tutor/archive.json      学习档案（概念、结论、备注、领域、待学清单、路线、笔记）
+$DSH_HOME/tutor/config.json       设置
+$DSH_HOME/tutor/location.json     只记"数据搬到哪了"，一个永远不搬的指针
+$DSH_HOME/tutor/notes/*.md        导出的笔记文件
 ```
 
-都是纯本地 JSON，不上传。删掉就等于重置。
+都是纯本地 JSON，不上传。删掉就等于重置——或者用设置里的「导出全部」先留一份，
+里面是档案 + 配置，换电脑直接「导入备份」。
 
-四条接口（都只允许本机页面调用，带信任围栏）：
+接口（先过宿主的 `connection` 闸门，再过自己的 Host / Origin 围栏）：
 
 | 路径 | 方法 | 作用 |
 |---|---|---|
-| `/tutor/api/archive` | GET | 读档案 |
-| `/tutor/api/concept` | POST | 改一条：set / forget / delete / queue-remove / queue-add |
+| `/tutor/api/archive` | GET | 读档案 + 到期该复习的 |
+| `/tutor/api/concept` | POST | 改一条：set / forget / delete / **review** / queue-remove / queue-add / plan-clear |
+| `/tutor/api/note` | POST | **save**（改正文）/ **request**（登记归属）/ generate / export / delete |
 | `/tutor/api/config` | GET·POST | 读写配置 |
+| `/tutor/api/bundle` | GET·POST | 整包导出 / 导入 |
 | `/tutor/api/meta` | GET | 取值枚举 |
 
 ## 测试
@@ -144,7 +149,7 @@ $DSH_HOME/tutor/config.json    设置
 npm run check   # = 代码测试 + 人格结构回归
 ```
 
-- **代码测试**（41 条，`node:test`，零依赖）：存储、工具、插件声明、面板渲染。
+- **代码测试**（82 条，`node:test`，零依赖）：存储、工具、插件声明、接口、访问闸门、面板渲染。
 - **人格结构回归**（`eval/behavior.mjs`）：不调模型，读真实会话日志，检查有没有先摸底、
   计划站名是不是名词、一条消息多长、有没有回扣路线。有不合格项时退出码非零。
   ⚠️ 它要解 zstd，**需要 Node 22.15+**（DSH 自带的 Node 是 24，没问题）；用老 Node 跑会
@@ -182,6 +187,9 @@ client 那层最值钱：它不是"函数被调用了"这种断言，而是真�
 3. **老数据没有领域**，全部归「未分类」。
 4. **没有跨设备同步。**
 5. **Vue 版界面没跑起来**（构建产物在宿主里没执行），已回退到 React，尝试留在 `experiments/`。
+6. **只有 v0.5.4 之后记的概念能「去复习」。** 更早的数据没有 `sessionId`，点它会明确提示找不到，不会瞎开新会话。
+7. **「去复习」依赖宿主的会话控制器**（`ctx.sessions`）。宿主版本变了可能失效——失效时提示"跳转失败"，不会静默。
+8. **面板右下角会被第三方浮层盖住**（宠物、朗读面板之类）。主操作都往左放了，但如果你装了很多浮动插件，仍可能挡到。
 
 ## 想改它
 
@@ -193,10 +201,13 @@ npm run check
 
 ## 还没做
 
-- 点概念直接「去学它」（跳到学习模式并带上上下文）
-- CI（现在只有本地 `npm test`）
-- 发布准备：`repository` / `author` 字段、demo 录屏、GitHub
-- 图渲染的真机确认
+- 跨设备同步（现在只能「导出全部 / 导入备份」手动搬）
+- 复习的"考什么"由导师临场决定，没有题库
+- 界面只有中文（`locale` 里有 en，但文案是硬编码的）
+- 学习时长统计（只有"最近 7 天掌握几个"）
+- 复习的间隔不能手动调
+- 演示录屏和截图（市场卡片现在是空图）
+- 键盘可达性（抽屉有 Esc，但没有 focus trap）
 
 ## License
 

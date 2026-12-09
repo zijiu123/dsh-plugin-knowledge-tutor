@@ -120,6 +120,118 @@ test('骨架笔记：有结论、路线、待学，并说明它不含课堂提�
   assert.match(md, /这份是面板从档案拼的骨架/)
 })
 
+test('笔记请求：登记后能用一次，过期就作废', () => {
+  store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {}, pendingNote: null })
+  store.requestNote('闭包')
+  assert.equal(store.consumeNoteRequest(), '闭包')
+  assert.equal(store.consumeNoteRequest(), null, '取过一次就没了')
+
+  // 过期（模拟 20 分钟前登记的）
+  const archive = store.readArchive()
+  archive.pendingNote = { concept: '旧请求', at: new Date(Date.now() - 20 * 60 * 1000).toISOString() }
+  store.writeArchive(archive)
+  assert.equal(store.consumeNoteRequest(), null, '超过 15 分钟不算数')
+})
+
+test('整包导出 / 导入：能原样搬走，并且拒绝外来的备份', () => {
+  store.writeArchive({
+    version: 1,
+    concepts: { 闭包: { verdict: '懂了', domain: '编程', reviewCount: 2, lastReviewedAt: '2026-12-01T00:00:00.000Z' } },
+    queue: ['作用域'],
+    plans: { 闭包: { steps: [{ title: '作用域', why: '地基', status: 'done' }] } },
+    notes: { 闭包: { markdown: '# 闭包', source: 'model' } },
+  })
+  store.writeConfig({ tone: 'warm' })
+
+  const bundle = store.exportBundle()
+  assert.equal(bundle.kind, 'dsh-plugin-knowledge-tutor')
+  assert.equal(bundle.archive.concepts['闭包'].reviewCount, 2)
+
+  // 清空再导入
+  store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
+  const result = store.importBundle(bundle)
+  assert.equal(result.concepts, 1)
+  assert.equal(result.notes, 1)
+  assert.equal(store.readArchive().concepts['闭包'].verdict, '懂了')
+  assert.equal(store.readArchive().plans['闭包'].steps[0].status, 'done')
+
+  // 外来的备份不认
+  assert.throws(() => store.importBundle({ kind: '别的东西' }), /本插件/)
+  assert.throws(() => store.importBundle(null), /不是一个对象/)
+})
+
+test('导入会清洗坏字段，不把坏数据写进档案', () => {
+  const result = store.importBundle({
+    kind: 'dsh-plugin-knowledge-tutor',
+    format: 1,
+    archive: {
+      concepts: { 脏的: { verdict: '瞎写的', domain: 123, note: {} }, 坏的: null },
+      queue: ['好的', 42, null],
+      plans: { 甲: { steps: [{ title: 'ok', why: 5, status: 'weird' }, null] } },
+      notes: { 甲: { markdown: '正文' }, 乙: { markdown: 42 } },
+    },
+  })
+  const archive = store.readArchive()
+  assert.equal(archive.concepts['脏的'].verdict, '听过不了解', '非法结论退回默认')
+  assert.equal(archive.concepts['脏的'].domain, null, '非字符串领域置空')
+  assert.ok(archive.concepts['坏的'] === undefined, 'null 条目丢掉')
+  assert.deepEqual(archive.queue, ['好的'])
+  assert.equal(archive.plans['甲'].steps.length, 1)
+  assert.equal(archive.plans['甲'].steps[0].status, 'todo', '非法状态退回 todo')
+  assert.ok(archive.notes['乙'] === undefined, '缺 markdown 的笔记丢掉')
+  assert.equal(result.concepts, 1)
+})
+
+test('复习：间隔是按梯度往后推的', () => {
+  const now = Date.parse('2026-12-09T12:00:00Z')
+  const daysAgo = (d) => new Date(now - d * 86400000).toISOString()
+
+  // 刚学完 → 第 1 天后才提醒
+  assert.equal(store.isReviewDue({ verdict: '懂了', updatedAt: daysAgo(0.5) }, now), false)
+  assert.equal(store.isReviewDue({ verdict: '懂了', updatedAt: daysAgo(2) }, now), true)
+
+  // 复习过一次之后，间隔变成 3 天
+  assert.equal(store.isReviewDue({ verdict: '懂了', updatedAt: daysAgo(10), reviewCount: 1, lastReviewedAt: daysAgo(2) }, now), false)
+  assert.equal(store.isReviewDue({ verdict: '懂了', updatedAt: daysAgo(10), reviewCount: 1, lastReviewedAt: daysAgo(4) }, now), true)
+
+  // 没学会的、没记录的都不该被提醒复习
+  assert.equal(store.isReviewDue({ verdict: '没懂', updatedAt: daysAgo(99) }, now), false)
+  assert.equal(store.isReviewDue(null, now), false)
+})
+
+test('复习：记一次会把计数加一、时间刷新', () => {
+  store.writeArchive({ version: 1, concepts: { 闭包: { verdict: '懂了', domain: '编程' } }, queue: [], plans: {}, notes: {} })
+  assert.equal(store.markReviewed('闭包'), true)
+  let entry = store.readArchive().concepts['闭包']
+  assert.equal(entry.reviewCount, 1)
+  assert.ok(entry.lastReviewedAt)
+  assert.equal(store.markReviewed('不存在'), false)
+})
+
+test('复习：dueConcepts 只挑到期且已学会的', () => {
+  const old = new Date(Date.now() - 10 * 86400000).toISOString()
+  const fresh = new Date().toISOString()
+  const archive = {
+    concepts: {
+      老的: { verdict: '懂了', updatedAt: old },
+      新的: { verdict: '懂了', updatedAt: fresh },
+      没懂: { verdict: '没懂', updatedAt: old },
+    },
+  }
+  assert.deepEqual(store.dueConcepts(archive), ['老的'])
+})
+
+test('改笔记：保留来源，多记一个编辑时间', () => {
+  store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
+  store.writeNote('闭包', '# 旧正文', 'model')
+  const edited = store.saveNoteText('闭包', '# 新正文\n\n补一句')
+  assert.match(edited.markdown, /补一句/)
+  assert.equal(edited.source, 'model', '来源不该被改')
+  assert.ok(edited.editedAt, '应该记下编辑时间')
+  assert.match(store.readArchive().notes['闭包'].markdown, /补一句/)
+  assert.throws(() => store.saveNoteText('不存在的', 'x'), /还没有笔记/)
+})
+
 test('导出笔记：落成真实的 .md 文件', () => {
   store.writeArchive({ version: 1, concepts: {}, queue: [], plans: {}, notes: {} })
   store.writeNote('Python 的模块/包', '# 模块\n\n- 一条', 'model')

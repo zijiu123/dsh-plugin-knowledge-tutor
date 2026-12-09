@@ -163,6 +163,8 @@ export function flatten(tree) {
     const className = node.props?.className ?? ''
     if (node.tag === 'input') {
       lines.push({ depth, text: '[input ' + (node.props.placeholder ?? '') + ']' })
+    } else if (node.tag === 'textarea') {
+      lines.push({ depth, text: '[textarea]' })
     } else if (typeof node.tag === 'string') {
       lines.push({ depth, text: '<' + node.tag + (className ? ' class=' + String(className).split(' ')[0] : '') + '>' })
     }

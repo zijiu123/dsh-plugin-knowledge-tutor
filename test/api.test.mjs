@@ -66,6 +66,25 @@ test('forget 把它打回待学清单', () => {
   assert.ok(after.queue.includes('闭包'))
 })
 
+test('review：面板点"复习过了"会记账', () => {
+  seed()
+  host.applyConceptAction({ name: '闭包', action: 'review' })
+  const entry = store.readArchive().concepts['闭包']
+  assert.equal(entry.reviewCount, 1)
+  assert.ok(entry.lastReviewedAt)
+  // 不存在的不许瞎记
+  assert.throws(() => host.applyConceptAction({ name: '没有这个', action: 'review' }), /还没有记录/)
+})
+
+test('note save：面板改的正文能存进去', () => {
+  seed()
+  store.writeNote('闭包', '旧', 'panel')
+  host.applyConceptAction({ name: '闭包', action: 'set', verdict: '没懂' })
+  // save 走的是另一条路由，这里直接验 store 函数被路由调用后的效果
+  store.saveNoteText('闭包', '新正文')
+  assert.equal(store.readArchive().notes['闭包'].markdown, '新正文')
+})
+
 test('delete 连概念带清单一起清', () => {
   seed()
   host.applyConceptAction({ name: '作用域', action: 'delete' })
