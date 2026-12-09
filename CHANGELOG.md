@@ -3,6 +3,11 @@
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.5.9] - 2026-12-09
+
+> 内容与 0.5.8 相同。0.5.8 在 npm 上卡在"待发布"状态（staged），同版本号无法重发，
+> 所以换号。两个版本功能完全一致。
+
 ## [0.5.8] - 2026-12-09
 
 ### 修复
