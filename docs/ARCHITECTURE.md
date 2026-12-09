@@ -129,7 +129,8 @@ sequenceDiagram
 
 ## 接口
 
-只对本机页面开放（Host 围栏 + `sec-fetch-site` + Origin 校验）。
+两层：先过宿主的 `connection` 闸门（`requestRejection` / `admit`，未通过直接 401/403），
+再走自己的 Host / Origin / `sec-fetch-site` 围栏。宿主服务缺失或抛错时退回围栏并记日志。
 
 | 路径 | 方法 | 作用 |
 |---|---|---|
