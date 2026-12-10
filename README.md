@@ -14,7 +14,25 @@
 2. **按固定顺序讲**：为什么会有它 → 解决什么问题 → 由哪几块组成 → 从最底层那块开始。
 3. **把没懂的东西记下来**：`tutor_record` 写进本地档案，下次 `tutor_recall` 读出来接着讲。
 
-## 现在的状态（v0.5.8）
+## 界面
+
+**模式列表里多一个「学习模式」**
+
+![学习模式](docs/screenshots/01-mode.png)
+
+**先摸底，再用一张表摊开路线（每站写清为什么学）**
+
+![摸底和路线表](docs/screenshots/02-probe-and-roadmap.png)
+
+**面板：概览 / 还没学会 / 已掌握 / 笔记 / 知识树 / 设置**
+
+![知识树](docs/screenshots/03-knowledge-tree.png)
+
+![笔记](docs/screenshots/04-notes.png)
+
+![设置](docs/screenshots/05-settings.png)
+
+## 现在的状态（v0.5.9）
 
 | 能力 | 状态 |
 |---|---|
